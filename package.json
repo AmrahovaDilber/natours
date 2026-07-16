@@ -1,0 +1,23 @@
+{
+  "name": "natours",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/AmrahovaDilber/Natours#readme",
+  "bugs": {
+    "url": "https://github.com/AmrahovaDilber/Natours/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AmrahovaDilber/Natours.git"
+  },
+  "license": "ISC",
+  "author": "Amrahova Dilbar",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "dependencies": {
+    "express": "^5.2.1"
+  }
+}
