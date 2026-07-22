@@ -1,7 +1,7 @@
 const fs = require('fs');
 
 const users = JSON.parse(
-  fs.readFileSync(`${__dirname}/dev-data/data/users.json`),
+  fs.readFileSync(`${__dirname}/../dev-data/data/users.json`),
 );
 const getAllUsers = (req, res) => {
   res.status(200).json({
@@ -30,7 +30,7 @@ const createUser = (req, res) => {
   users.push(newUser);
 
   fs.writeFile(
-    `${__dirname}/dev-data/data/users.json`,
+    `${__dirname}/../dev-data/data/users.json`,
     JSON.stringify(users),
     (err) => {
       if (err) {
@@ -63,7 +63,7 @@ const updateUser = (req, res) => {
   Object.assign(user, req.body);
 
   fs.writeFile(
-    `${__dirname}/dev-data/data/users.json`,
+    `${__dirname}/../dev-data/data/users.json`,
     JSON.stringify(users),
     (err) => {
       if (err) {
@@ -95,7 +95,7 @@ const deleteUser = (req, res) => {
   users.splice(index, 1);
 
   fs.writeFile(
-    `${__dirname}/dev-data/data/users.json`,
+    `${__dirname}/../dev-data/data/users.json`,
     JSON.stringify(users),
     (err) => {
       if (err) {
