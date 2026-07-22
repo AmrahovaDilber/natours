@@ -1,2 +1,5 @@
 config.env
-node_node_modules/
+node_modules/
+.env
+*.log
+.DS_Store
