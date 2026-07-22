@@ -1,138 +1,95 @@
 //Refactor code
-const fs = require('fs');
 
-const tours = JSON.parse(
-  fs.readFileSync(`${__dirname}/dev-data/data/tours-simple.json`),
-);
-const checkId = (req, res, next, val) => {
-  console.log(`Tour id is: ${val}`);
-  const id = Number(req.params.id);
-  if (id > tours.length) {
-    return res.status(404).json({
-      status: 'fail',
-      message: 'Invalid ID',
-    });
-  }
-  next();
-};
-const getAllTours = (req, res) => {
-  res.status(200).json({
-    status: 'success',
-    data: {
-      tours: tours,
-    },
-  });
-};
+const Tour = require('../models/tourModel');
 
-const getTour = (req, res) => {
-  const id = req.params.id * 1;
-  const tour = tours.find((el) => el.id === id);
-  res.json({
-    status: 'success',
-    data: {
-      tour,
-    },
-  });
-};
 
-const createTour = (req, res) => {
-  const newTour = {
-    id: tours[tours.length - 1].id + 1,
-    ...req.body,
-  };
+const getAllTours = async (req, res) => {
+  try {
+    const tours = await Tour.find();
 
-  tours.push(newTour);
-
-  fs.writeFile(
-    `${__dirname}/dev-data/data/tours-simple.json`,
-    JSON.stringify(tours),
-    (err) => {
-      if (err) {
-        return res.status(500).json({
-          status: 'error',
-          message: 'Could not save tour',
-        });
-      }
-
-      res.status(201).json({
-        status: 'success',
-        data: {
-          newTour,
-        },
-      });
-    },
-  );
-};
-
-const deleteTour = (req, res) => {
-  const id = Number(req.params.id);
-  const index = tours.findIndex((el) => el.id === id);
-
-  if (index === -1) {
-    return res.status(404).json({
-      status: 'fail',
-      message: 'Tour not found',
-    });
-  }
-
-  tours.splice(index, 1);
-
-  fs.writeFile(
-    `${__dirname}/dev-data/data/tours-simple.json`,
-    JSON.stringify(tours),
-    (err) => {
-      if (err) {
-        return res.status(500).json({
-          status: 'error',
-          message: 'Could not delete tour',
-        });
-      }
-
-      res.status(204).json({
-        status: 'success',
-        data: null,
-      });
-    },
-  );
-};
-
-const updateTour = (req, res) => {
-  const id = req.params.id * 1;
-  const index = tours.findIndex((el) => el.id === id);
-  if (index !== -1) {
-    const updatedTour = { ...tours[index], ...req.body };
-    tours[index] = updatedTour;
-    fs.writeFile(
-      `${__dirname}/dev-data/data/tours-simple.json`,
-      JSON.stringify(tours),
-      (err) => {
-        if (err) {
-          return res.status(500).json({
-            status: 'error',
-            message: 'Could not update tour',
-          });
-        }
-
-        res.status(200).json({
-          status: 'success',
-          data: {
-            tour: updatedTour,
-          },
-        });
+    res.status(200).json({
+      status: 'success',
+      data: {
+        tours: tours,
       },
-    );
-  } else {
+    });
+  } catch (err) {
     res.status(404).json({
       status: 'fail',
-      message: 'Tour not found',
-    });
+      message: err,
+    })
   }
 };
+
+const getTour = async (req, res) => {
+  try {
+    const tour = await Tour.findById(req.params.id);
+    res.status(200).json({
+      status: 'success',
+      data: {
+        tour: tour,
+      },
+    })
+  } catch (err) {
+    res.status(404).json({
+      status: 'fail',
+      message: err,
+    })
+  }
+};
+
+const createTour = async (req, res) => {
+  const newTour = await Tour.create(req.body);
+  res.status(201).json({
+    status: 'success',
+    data: {
+      tour: newTour,
+    },
+  });
+
+};
+
+const deleteTour = async (req, res) => {
+  try {
+    await Tour.findByIdAndDelete(req.params.id);
+    res.status(204).json({
+      status: 'success',
+      data: null,
+    });
+  } catch (err) {
+    res.status(404).json({
+      status: 'fail',
+      message: err,
+    })
+  }
+};
+
+const updateTour = async (req, res) => {
+  try {
+    const id = req.params.id * 1;
+    const tour = await Tour.findByIdAndUpdate(id, req.body, { new: true, runValidators: true });
+
+    res.status(200).json({
+      status: 'success',
+      data: {
+        tour
+      },
+    });
+  } catch (err) {
+    res.status(404).json({
+      status: 'fail',
+      message: err,
+    })
+
+  }
+};
+
+
 module.exports = {
   getAllTours,
   getTour,
   createTour,
   updateTour,
   deleteTour,
-  checkId,
+  // checkId,
 };
