@@ -9,9 +9,9 @@ const {
 
 const router = express.Router();
 
-router.route('/api/v1/users').get(getAllUsers).post(createUser);
+router.route('/').get(getAllUsers).post(createUser);
 router
-  .route('/api/v1/users/:id')
+  .route('/:id')
   .get(getUser)
   .patch(updateUser)
   .delete(deleteUser);

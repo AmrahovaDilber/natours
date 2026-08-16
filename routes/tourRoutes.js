@@ -10,10 +10,11 @@ const {
 const router = express.Router();
 
 
-router.route('/api/v1/tours').get(getAllTours).post(createTour);
+router.route('/').get(getAllTours).post(createTour);
 router
-  .route('/api/v1/tours/:id')
+  .route('/:id')
   .get(getTour)
   .patch(updateTour)
   .delete(deleteTour);
 module.exports = router;
+
