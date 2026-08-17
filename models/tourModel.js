@@ -1,10 +1,13 @@
 const mongoose = require('mongoose');
+const slugify = require('slugify');
 
 const tourSchema = new mongoose.Schema({
     name: {
         type: String,
         required: [true, 'A tour must have a name'],
+        unique: true,
     },
+    slug: String,
     duration: {
         type: Number,
         required: [true, 'A tour must have a duration'],
@@ -49,7 +52,7 @@ const tourSchema = new mongoose.Schema({
     },
     imageCover: {
         type: String,
-        requiredL: [true, 'A tour must have a cover image'],
+        required: [true, 'A tour must have a cover image'],
     },
     images: [String],
     createdAt: {
@@ -57,11 +60,24 @@ const tourSchema = new mongoose.Schema({
         default: Date.now(),
     },
     startDates: [Date],
+
+}, {
+    toJSON: { virtuals: true },
+    toObject: { virtuals: true },
 });
 
 // Virtual property is used to create a property that is not stored in the database but can be derived from existing data. In this case, we are creating a virtual property called 'durationWeeks' that calculates the duration of the tour in weeks by dividing the duration (in days) by 7. This allows us to easily access the duration in weeks without having to store it in the database.
 tourSchema.virtual('durationWeeks').get(function () {
     return this.duration / 7;
+});
+tourSchema.pre('save', function (next) {
+    console.log('Will save document...');
+    next();
+});
+
+tourSchema.pre('save', function (next) {
+    this.slug = slugify(this.name, { lower: true });
+    next();
 });
 const Tour = mongoose.model('Tour', tourSchema);
 

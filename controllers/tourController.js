@@ -147,7 +147,7 @@ const updateTour = async (req, res) => {
 };
 
 // Aggregation Pipeline: is a framework for data aggregation modeled on the concept of data processing pipelines. Documents enter a multi-stage pipeline that transforms the documents into aggregated results.
-exports.getTourStats = async (req, res) => {
+const getTourStats = async (req, res) => {
   try {
     const stats = await Tour.aggregate([
       {
@@ -188,7 +188,7 @@ exports.getTourStats = async (req, res) => {
   }
 };
 
-exports.getMonthlyPlan = async (req, res) => {
+const getMonthlyPlan = async (req, res) => {
   try {
     const year = req.params.year * 1;
     const plan = await Tour.aggregate([
