@@ -60,11 +60,16 @@ const tourSchema = new mongoose.Schema({
         default: Date.now(),
     },
     startDates: [Date],
-
-}, {
-    toJSON: { virtuals: true },
-    toObject: { virtuals: true },
-});
+    secretTour: {
+        type: Boolean,
+        default: false
+    }
+}
+    ,
+    {
+        toJSON: { virtuals: true },
+        toObject: { virtuals: true },
+    });
 
 // Virtual property is used to create a property that is not stored in the database but can be derived from existing data. In this case, we are creating a virtual property called 'durationWeeks' that calculates the duration of the tour in weeks by dividing the duration (in days) by 7. This allows us to easily access the duration in weeks without having to store it in the database.
 tourSchema.virtual('durationWeeks').get(function () {
@@ -79,6 +84,25 @@ tourSchema.pre('save', function (next) {
     this.slug = slugify(this.name, { lower: true });
     next();
 });
+
+//QUERY MIDDLEWARE
+tourSchema.pre('find', function (next) {
+    this.find({ secretTour: { $ne: true } });  
+    console.log('Query is about to be executed...');
+    next();
+});
+
+tourSchema.pre(/^find/, function (next) {
+    this.start = Date.now();
+    next();
+});
+
+tourSchema.post(/^find/, function (docs, next) {
+    console.log(`Query took ${Date.now() - this.start} milliseconds`);
+    next();
+});
+
+
 const Tour = mongoose.model('Tour', tourSchema);
 
 module.exports = Tour;
