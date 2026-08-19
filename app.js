@@ -16,6 +16,16 @@ app.use(express.static(`${__dirname}/public`));
 app.use('/api/v1/tours', tourRouter);
 app.use('/api/v1/users', userRouter);
 
+//If no route is found, this middleware will be executed
+//It works because middleware are executed in the order they are defined, so if no route is found, the code will reach this middleware and execute it.,but if a route is found in tourRouter or userRouter, then this middleware will not be executed.
+app.all('*', (req, res, next) => {
+  res.status(404).json({
+    status: "fail",
+    message: `Can't find ${req.originalUrl} on this server`
+  });
+  next();
+});
+
 module.exports = app;
 
 
