@@ -1,11 +1,15 @@
 const mongoose = require('mongoose');
 const slugify = require('slugify');
 
+// Tour document structure and validation rules.
 const tourSchema = new mongoose.Schema({
     name: {
         type: String,
         required: [true, 'A tour must have a name'],
         unique: true,
+        trim:true,
+        maxLength:[40,'A tour must have less or equal than 40 characters'],
+        minLength:[10,'A tour name must have less or eqaul than 10 characters']
     },
     slug: String,
     duration: {
@@ -16,6 +20,8 @@ const tourSchema = new mongoose.Schema({
     ratingsAverage: {
         type: Number,
         default: 4.5,
+        min:[1,'Rating must be above 1.0'],
+        max:[5,'Rating must be below 5.0']
     },
     ratingsQuantity: {
         type: Number,
@@ -24,6 +30,10 @@ const tourSchema = new mongoose.Schema({
     difficulty: {
         type: String,
         required: [true, 'A tour must have a difficulty'],
+        enum:{
+            values:['easy','medium','difficult'],
+            message:'Difficulty is either: easy,medium,difficult'
+        }
     },
     maxGroupSize: {
         type: Number,
@@ -71,10 +81,12 @@ const tourSchema = new mongoose.Schema({
         toObject: { virtuals: true },
     });
 
-// Virtual property is used to create a property that is not stored in the database but can be derived from existing data. In this case, we are creating a virtual property called 'durationWeeks' that calculates the duration of the tour in weeks by dividing the duration (in days) by 7. This allows us to easily access the duration in weeks without having to store it in the database.
+// Virtual fields are calculated when the document is returned, but are not stored in MongoDB.
 tourSchema.virtual('durationWeeks').get(function () {
     return this.duration / 7;
 });
+
+// Create a URL-friendly slug whenever a tour is saved.
 tourSchema.pre('save', function (next) {
     console.log('Will save document...');
     next();
@@ -85,13 +97,14 @@ tourSchema.pre('save', function (next) {
     next();
 });
 
-//QUERY MIDDLEWARE
+// Hide secret tours from normal find queries.
 tourSchema.pre('find', function (next) {
-    this.find({ secretTour: { $ne: true } });  
+    this.find({ secretTour: { $ne: true } });
     console.log('Query is about to be executed...');
     next();
 });
 
+// Track query execution time for debugging.
 tourSchema.pre(/^find/, function (next) {
     this.start = Date.now();
     next();
@@ -102,6 +115,11 @@ tourSchema.post(/^find/, function (docs, next) {
     next();
 });
 
+// Log aggregation pipelines while developing query behavior.
+tourSchema.pre('aggregate', function (next) {
+    this.pipeline().unshift({ $match: { secretTour: { $ne: true } } });
+    next();
+});
 
 const Tour = mongoose.model('Tour', tourSchema);
 

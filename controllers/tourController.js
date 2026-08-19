@@ -1,6 +1,6 @@
-//Refactor code
 const Tour = require('../models/tourModel');
 
+// Build a Mongoose query from the request query parameters.
 class APIFeatures {
   constructor(query, queryString) {
     this.query = query;
@@ -8,6 +8,7 @@ class APIFeatures {
   }
 
   filter() {
+    // Remove parameters that control the response rather than filtering data.
     const queryObj = { ...this.queryString };
     const excludedFields = ['page', 'sort', 'limit', 'fields'];
     excludedFields.forEach(el => delete queryObj[el]);
@@ -20,6 +21,7 @@ class APIFeatures {
   }
 
   sort() {
+    // A comma-separated sort query becomes a space-separated Mongoose sort string.
     if (this.queryString.sort) {
       const sortBy = this.queryString.sort.split(',').join(' ')
       this.query = this.query.sort(sortBy)
@@ -31,6 +33,7 @@ class APIFeatures {
   }
 
   limitFields() {
+    // Select only requested fields; hide Mongoose's internal version field by default.
     if (this.queryString.fields) {
       const fields = this.queryString.fields.split(',').join(' ')
       this.query = this.query.select(fields)
@@ -41,6 +44,7 @@ class APIFeatures {
   }
 
   paginate() {
+    // Convert page and limit into the number of documents to skip and return.
     const page = this.queryString.page * 1 || 1
     const limit = this.queryString.limit * 1 || 10
     const skip = (page - 1) * limit
@@ -51,8 +55,7 @@ class APIFeatures {
 
 const getAllTours = async (req, res) => {
   try {
-
-    //1A) Filtering
+    // Apply each query feature before executing the database query.
     const features = new APIFeatures(Tour.find(), req.query)
       .filter()
       .sort()
@@ -60,6 +63,7 @@ const getAllTours = async (req, res) => {
       .paginate();
     const tours = await features.query;
 
+    // Reject page numbers that start beyond the available result set.
     if (req.query.page) {
       const page = req.query.page * 1;
       const limit = req.query.limit * 1 || 10;
@@ -146,7 +150,7 @@ const updateTour = async (req, res) => {
   }
 };
 
-// Aggregation Pipeline: is a framework for data aggregation modeled on the concept of data processing pipelines. Documents enter a multi-stage pipeline that transforms the documents into aggregated results.
+// Return summary statistics for tours with an average rating of at least 4.5.
 const getTourStats = async (req, res) => {
   try {
     const stats = await Tour.aggregate([
@@ -191,6 +195,7 @@ const getTourStats = async (req, res) => {
 const getMonthlyPlan = async (req, res) => {
   try {
     const year = req.params.year * 1;
+    // Expand start dates, group them by month, then rank months by tour starts.
     const plan = await Tour.aggregate([
       {
         $unwind: '$startDates'
