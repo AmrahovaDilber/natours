@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const slugify = require('slugify');
+const validator = require('validator')
 
 // Tour document structure and validation rules.
 const tourSchema = new mongoose.Schema({
@@ -7,9 +8,10 @@ const tourSchema = new mongoose.Schema({
         type: String,
         required: [true, 'A tour must have a name'],
         unique: true,
-        trim:true,
-        maxLength:[40,'A tour must have less or equal than 40 characters'],
-        minLength:[10,'A tour name must have less or eqaul than 10 characters']
+        trim: true,
+        maxLength: [40, 'A tour must have less or equal than 40 characters'],
+        minLength: [10, 'A tour name must have less or eqaul than 10 characters'],
+        validate: [validator.isAlpha, 'Tour name must only contain characters']
     },
     slug: String,
     duration: {
@@ -20,8 +22,8 @@ const tourSchema = new mongoose.Schema({
     ratingsAverage: {
         type: Number,
         default: 4.5,
-        min:[1,'Rating must be above 1.0'],
-        max:[5,'Rating must be below 5.0']
+        min: [1, 'Rating must be above 1.0'],
+        max: [5, 'Rating must be below 5.0']
     },
     ratingsQuantity: {
         type: Number,
@@ -30,9 +32,9 @@ const tourSchema = new mongoose.Schema({
     difficulty: {
         type: String,
         required: [true, 'A tour must have a difficulty'],
-        enum:{
-            values:['easy','medium','difficult'],
-            message:'Difficulty is either: easy,medium,difficult'
+        enum: {
+            values: ['easy', 'medium', 'difficult'],
+            message: 'Difficulty is either: easy,medium,difficult'
         }
     },
     maxGroupSize: {
@@ -48,7 +50,7 @@ const tourSchema = new mongoose.Schema({
         validate: {
             validator: function (val) {
                 return val < this.price;
-            },
+            }
         }
     },
     summary: {
