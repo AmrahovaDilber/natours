@@ -1,5 +1,5 @@
 const Tour = require('../models/tourModel');
-
+const catchAsync = require('../utils/catchAsync');
 // Build a Mongoose query from the request query parameters.
 class APIFeatures {
   constructor(query, queryString) {
@@ -53,59 +53,46 @@ class APIFeatures {
   }
 }
 
-const getAllTours = async (req, res) => {
-  try {
-    // Apply each query feature before executing the database query.
-    const features = new APIFeatures(Tour.find(), req.query)
-      .filter()
-      .sort()
-      .limitFields()
-      .paginate();
-    const tours = await features.query;
+const getAllTours = catchAsync(async (req, res, next) => {
+  // Apply each query feature before executing the database query.
+  const features = new APIFeatures(Tour.find(), req.query)
+    .filter()
+    .sort()
+    .limitFields()
+    .paginate();
+  const tours = await features.query;
 
-    // Reject page numbers that start beyond the available result set.
-    if (req.query.page) {
-      const page = req.query.page * 1;
-      const limit = req.query.limit * 1 || 10;
-      const numTours = await Tour.countDocuments();
-      if ((page - 1) * limit >= numTours) {
-        throw new Error('This page does not exist');
-      }
+  // Reject page numbers that start beyond the available result set.
+  if (req.query.page) {
+    const page = req.query.page * 1;
+    const limit = req.query.limit * 1 || 10;
+    const numTours = await Tour.countDocuments();
+    if ((page - 1) * limit >= numTours) {
+      return next(new AppError('This page does not exist', 404));
     }
-
-
-    res.status(200).json({
-      status: 'success',
-      data: {
-        tours: tours,
-      },
-    });
-  } catch (err) {
-    res.status(404).json({
-      status: 'fail',
-      message: err.message,
-    })
   }
-};
 
-const getTour = async (req, res) => {
-  try {
-    const tour = await Tour.findById(req.params.id);
-    res.status(200).json({
-      status: 'success',
-      data: {
-        tour: tour,
-      },
-    })
-  } catch (err) {
-    res.status(404).json({
-      status: 'fail',
-      message: err.message,
-    })
-  }
-};
+  res.status(200).json({
+    status: 'success',
+    data: {
+      tours: tours,
+    },
+  });
+});
 
-const createTour = async (req, res) => {
+const getTour = catchAsync(async (req, res, next) => {
+  const tour = await Tour.findById(req.params.id);
+  res.status(200).json({
+    status: 'success',
+    data: {
+      tour: tour,
+    },
+  });
+});
+
+
+
+const createTour = catchAsync(async (req, res, next) => {
   const newTour = await Tour.create(req.body);
   res.status(201).json({
     status: 'success',
@@ -114,86 +101,61 @@ const createTour = async (req, res) => {
     },
   });
 
-};
+});
 
-const deleteTour = async (req, res) => {
-  try {
-    await Tour.findByIdAndDelete(req.params.id);
-    res.status(204).json({
-      status: 'success',
-      data: null,
-    });
-  } catch (err) {
-    res.status(404).json({
-      status: 'fail',
-      message: err.message,
-    })
-  }
-};
+const deleteTour = catchAsync(async (req, res, next) => {
+  await Tour.findByIdAndDelete(req.params.id);
+  res.status(204).json({
+    status: 'success',
+    data: null,
+  });
+});
 
-const updateTour = async (req, res) => {
-  try {
-    const tour = await Tour.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
-
-    res.status(200).json({
-      status: 'success',
-      data: {
-        tour
-      },
-    });
-  } catch (err) {
-    res.status(404).json({
-      status: 'fail',
-      message: err.message,
-    })
-
-  }
-};
+const updateTour = catchAsync(async (req, res) => {
+  const tour = await Tour.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
+  res.status(200).json({
+    status: 'success',
+    data: {
+      tour
+    },
+  })
+});
 
 // Return summary statistics for tours with an average rating of at least 4.5.
-const getTourStats = async (req, res) => {
-  try {
-    const stats = await Tour.aggregate([
-      {
-        $match: { ratingsAverage: { $gte: 4.5 } },
-      },
-      {
-        $group: {
-          _id: null,
-          numTours: { $sum: 1 },
-          numRatings: { $sum: '$ratingsQuantity' },
-          avgRating: { $avg: '$ratingsAverage' },
-          avgPrice: { $avg: '$price' },
-          minPrice: { $min: '$price' },
-          maxPrice: { $max: '$price' },
+const getTourStats = catchAsync(async (req, res, next) => {
+  const stats = await Tour.aggregate([
+    {
+      $match: { ratingsAverage: { $gte: 4.5 } },
+    },
+    {
+      $group: {
+        _id: null,
+        numTours: { $sum: 1 },
+        numRatings: { $sum: '$ratingsQuantity' },
+        avgRating: { $avg: '$ratingsAverage' },
+        avgPrice: { $avg: '$price' },
+        minPrice: { $min: '$price' },
+        maxPrice: { $max: '$price' },
 
-        }
-      },
-      {
-        $sort: { avgPrice: 1 },
       }
-      ,
-      {
-        $match: { _id: { $ne: 'EASY' } }
-      }
-    ]);
+    },
+    {
+      $sort: { avgPrice: 1 },
+    }
+    ,
+    {
+      $match: { _id: { $ne: 'EASY' } }
+    }
+  ]);
 
-    res.status(200).json({
-      status: 'success',
-      data: {
-        stats,
-      },
-    });
-  } catch (err) {
-    res.status(404).json({
-      status: 'fail',
-      message: err.message,
-    });
-  }
-};
-
-const getMonthlyPlan = async (req, res) => {
-  try {
+  res.status(200).json({
+    status: 'success',
+    data: {
+      stats,
+    },
+  });
+});
+const getMonthlyPlan = catchAsync(async (req, res, next) => {
     const year = req.params.year * 1;
     // Expand start dates, group them by month, then rank months by tour starts.
     const plan = await Tour.aggregate([
@@ -234,10 +196,8 @@ const getMonthlyPlan = async (req, res) => {
         plan,
       },
     });
-  } catch (err) {
-    console.log(err)
-  }
-};
+});
+
 module.exports = {
   getAllTours,
   getTour,
