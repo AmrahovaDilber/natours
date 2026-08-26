@@ -14,19 +14,23 @@ mongoose
   .catch(err => console.error('DB connection error:', err));
 
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`App running on port ${PORT}...`);
 });
 
-
+// Handle unhandled promise rejections and uncaught exceptions
 process.on('unhandledRejection', err => {
   console.error('UNHANDLED REJECTION 💥 Shutting down...');
   console.error(err.name, err.message);
-  process.exit(1);
+  server.close(() => {
+    process.exit(1);
+  });
 });
 
 process.on('uncaughtException', err => {
   console.error('UNCAUGHT EXCEPTION 💥 Shutting down...');
   console.error(err.name, err.message);
-  process.exit(1);
+  server.close(() => {
+    process.exit(1);
+  });
 });
