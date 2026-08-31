@@ -22,7 +22,7 @@
   },
   "dependencies": {
     "dotenv": "^17.4.2",
-    "express": "^5.2.1",
+    "express": "^4.22.2",
     "mongoose": "^9.8.0",
     "morgan": "^1.11.0",
     "slugify": "^1.6.9",
