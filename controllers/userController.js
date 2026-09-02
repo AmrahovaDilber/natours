@@ -1,10 +1,13 @@
 const fs = require('fs');
+const User = require('../models/userModel');
 
 const users = JSON.parse(
   fs.readFileSync(`${__dirname}/../dev-data/data/users.json`),
 );
-const getAllUsers = (req, res) => {
+const getAllUsers = async (req, res) => {
+  const users=await User.find();
   res.status(200).json({
+
     status: 'success',
     data: {
       users: users,
