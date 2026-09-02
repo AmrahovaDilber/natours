@@ -37,6 +37,7 @@ exports.login = catchAsync(async (req, res, next) => {
         token: JWT
     });
 });
+
 exports.protect = catchAsync(async (req, res, next) => {
     // Get token from headers
     let token;
@@ -73,4 +74,29 @@ exports.restrictTo=(...roles)=>{
         }
         next();
     }
+}
+
+//Pasword reset
+//1. User sends request to /resetPassword
+//2. Generate a reset token and send it to user's email
+//3. User sends new password along with the token to /resetPassword/:token
+//4. Verify the token and update the password if valid
+exports.forgotPassword=catchAsync(async(req,res,next)=>{
+const user=await User.findOne({email:req.body.email})
+if(!user){
+    return next(new AppError('There is no user with email address',404))
+}
+
+const resetToken = user.createPasswordResetToken();
+await user.save({ validateBeforeSave: false });
+
+res.status(200).json({
+    status: 'success',
+    message: 'Token sent to email!',
+    resetToken: resetToken
+});
+});
+
+exports.resetPassword=(req,res,next)=>{
+
 }
