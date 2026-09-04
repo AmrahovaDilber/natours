@@ -6,23 +6,29 @@ const {
   updateUser,
   deleteUser,
   updateMe,
+  deleteMe,
 } = require('../controllers/userController');
 const authController = require('../controllers/authController');
 const { signup, login, forgotPassword, resetPassword } = authController;
 
 const router = express.Router();
 
-router.post('/signup',signup)
+router.post('/signup', signup)
 router.post('/login', login);
 
-router.post('/forgotPassword',forgotPassword)
-router.post('/resetPassword/:token',resetPassword );
-router.patch('/updateMyPassword',authController.protect, authController.updatePassword);
+router.post('/forgotPassword', forgotPassword)
+router.post('/resetPassword/:token', resetPassword);
+router.patch('/updateMyPassword', authController.protect, authController.updatePassword);
 router.patch('/updateMe', authController.protect, updateMe);
-router.route('/').get(getAllUsers).post(createUser);
+router.delete('/deleteMe', authController.protect, deleteMe);
+
+router
+  .route('/')
+  .get(authController.protect, authController.restrictTo('admin'), getAllUsers)
+  .post(authController.protect, authController.restrictTo('admin'), createUser);
 router
   .route('/:id')
-  .get(getUser)
-  .patch(updateUser)
-  .delete(deleteUser);
+  .get(authController.protect, authController.restrictTo('admin'), getUser)
+  .patch(authController.protect, authController.restrictTo('admin'), updateUser)
+  .delete(authController.protect, authController.restrictTo('admin'), deleteUser);
 module.exports = router;

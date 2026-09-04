@@ -8,6 +8,12 @@ const signToken = id => jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: pr
 
 const createSendToken = (user, statusCode, res) => {
     const token = signToken(user._id);
+    const cookieOptions = {
+        expires: new Date(Date.now() + process.env.JWT_COOKIE_EXPIRES_IN * 24 * 60 * 60 * 1000),
+        httpOnly: true,
+    };
+    if(process.env.NODE_ENV==='production')cookieOptions.secure=true
+    res.cookie('jwt', token, cookieOptions);
     res.status(statusCode).json({
         status: 'success',
         token,
@@ -31,10 +37,11 @@ exports.signup = catchAsync(async (req, res, next) => {
 exports.login = catchAsync(async (req, res, next) => {
     const { email, password } = req.body;
     const user = await User.findOne({ email }).select('+password');
-    const isMatch = await user.correctPassword(password, user.password);
-    if (!user || !isMatch) {
+
+    if (!user || !(await user.correctPassword(password, user.password))) {
         return next(new AppError('Incorrect email or password', 401));
     }
+
     createSendToken(user, 200, res);
 });
 
@@ -119,7 +126,6 @@ exports.resetPassword = catchAsync(
         const user = await User.findOne({ passwordResetToken: hashedToken, passwordResetExpires: { $gt: Date.now() } })
 
         //2.If token has not expired, set new password
-
         if (!user) {
             return next(new AppError('Token is invalid or has expired', 400))
         }
@@ -128,15 +134,16 @@ exports.resetPassword = catchAsync(
         user.passwordResetToken = undefined;
         user.passwordResetExpires = undefined;
         await user.save()
+
         //3.Update changedPassword property
         createSendToken(user, 200, res);
     }
 )
 
 
-exports.updatePassword=catchAsync(async(req,res,next)=>{
-//Password reset
-    const user=await User.findById(req.user.id).select('+password');
+exports.updatePassword = catchAsync(async (req, res, next) => {
+    //Password reset
+    const user = await User.findById(req.user.id).select('+password');
     if (!(await user.correctPassword(req.body.currentPassword, user.password))) {
         return next(new AppError('Your current password is incorrect', 401));
     }

@@ -49,16 +49,37 @@ const updateMe = async (req, res, next) => {
   });
 };
 
-const getUser = (req, res) => {
-  const id = req.params.id * 1;
-  const user = users.find((el) => el.id === id);
-  res.json({
+const deleteMe = catchAsync(async (req, res, next) => {
+  const user = await User.findByIdAndUpdate(
+    req.user.id,
+    { active: false },
+    { new: true },
+  );
+
+  if (!user) {
+    return next(new AppError('User not found', 404));
+  }
+
+  res.status(204).json({
+    status: 'success',
+    data: null,
+  });
+});
+
+const getUser = catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.params.id);
+
+  if (!user) {
+    return next(new AppError('User not found', 404));
+  }
+
+  res.status(200).json({
     status: 'success',
     data: {
-      user: user,
+      user,
     },
   });
-};
+});
 const createUser = (req, res) => {
   const newUser = {
     id: users[users.length - 1].id + 1,
@@ -87,12 +108,15 @@ const createUser = (req, res) => {
   );
 };
 
-const updateUser = catchAsync(async (req, res) => {
+const updateUser = catchAsync(async (req, res, next) => {
   const updatedUser = await User.findByIdAndUpdate(req.params.id, req.body, {
     new: true,
     runValidators: true,
   });
 
+  if (!updatedUser) {
+    return next(new AppError('User not found', 404));
+  }
 
   res.status(200).json({
     status: 'success',
@@ -102,8 +126,13 @@ const updateUser = catchAsync(async (req, res) => {
   });
 });
 
-const deleteUser = catchAsync(async (req, res) => {
-  await User.findByIdAndDelete(req.params.id)
+const deleteUser = catchAsync(async (req, res, next) => {
+  const user = await User.findByIdAndDelete(req.params.id);
+
+  if (!user) {
+    return next(new AppError('User not found', 404));
+  }
+
   res.status(204).json({
     status: 'success',
     data: null,
@@ -117,4 +146,5 @@ module.exports = {
   updateUser,
   deleteUser,
   updateMe,
+  deleteMe,
 };
