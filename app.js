@@ -1,5 +1,7 @@
 const express = require('express');
 const morgan = require('morgan');
+const helmet = require('helmet');
+const rateLimit = require('express-rate-limit');
 const AppError = require('./utils/appError');
 const tourRouter = require('./routes/tourRoutes');
 const userRouter = require('./routes/userRoutes');
@@ -10,8 +12,24 @@ if (process.env.NODE_ENV === 'development') {
   app.use(morgan('dev'));
 }
 
-app.use(express.json());
+// Limit requests from same API
+const limiter = rateLimit({
+  max: 100,
+  windowMs: 60 * 60 * 1000,
+  message: 'Too many requests from this IP, please try again in an hour!'
+});
+
+app.use('/api', limiter);
+
+// Set security HTTP headers
+app.use(helmet());
+
+// Body parser, reading data from body into req.body
+app.use(express.json({limit: '10kb'}));
+
+// Serving static files
 app.use(express.static(`${__dirname}/public`));
+
 
 // 2) ROUTES
 app.use('/api/v1/tours', tourRouter);
