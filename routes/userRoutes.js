@@ -6,7 +6,8 @@ const {
   updateUser,
   deleteUser,
 } = require('../controllers/userController');
-const { signup, login, forgotPassword, resetPassword } = require('../controllers/authController');
+const authController = require('../controllers/authController');
+const { signup, login, forgotPassword, resetPassword } = authController;
 
 const router = express.Router();
 
@@ -15,7 +16,7 @@ router.post('/login', login);
 
 router.post('/forgotPassword',forgotPassword)
 router.post('/resetPassword/:token',resetPassword );
-
+router.patch('/updateMyPassword',authController.protect, authController.updatePassword);
 
 router.route('/').get(getAllUsers).post(createUser);
 router
