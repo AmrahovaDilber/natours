@@ -8,6 +8,7 @@ const hpp = require('hpp');
 const AppError = require('./utils/appError');
 const tourRouter = require('./routes/tourRoutes');
 const userRouter = require('./routes/userRoutes');
+const reviewRouter = require('./routes/reviewRoutes');
 const app = express();
 
 // 1) MIDDLEWARES
@@ -28,7 +29,7 @@ app.use('/api', limiter);
 app.use(helmet());
 
 // Body parser, reading data from body into req.body
-app.use(express.json({limit: '10kb'}));
+app.use(express.json({ limit: '10kb' }));
 
 
 // Data sanitization against NoSQL query injection
@@ -47,6 +48,7 @@ app.use(express.static(`${__dirname}/public`));
 // 2) ROUTES
 app.use('/api/v1/tours', tourRouter);
 app.use('/api/v1/users', userRouter);
+app.use('/api/v1/reviews', reviewRouter);
 
 
 //----------------------------------HANDLING UNHANDLED ROUTES------------------------------ 
@@ -61,5 +63,6 @@ app.all('*', (req, res, next) => {
 const globalErrorHandler = require('./controllers/errorController');
 app.use(globalErrorHandler);
 module.exports = app;
+
 
 
