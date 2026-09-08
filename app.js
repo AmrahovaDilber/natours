@@ -28,7 +28,7 @@ app.use('/api', limiter);
 app.use(helmet());
 
 // Body parser, reading data from body into req.body
-app.use(express.json({limit: '10kb'}));
+app.use(express.json({ limit: '10kb' }));
 
 
 // Data sanitization against NoSQL query injection
@@ -61,5 +61,6 @@ app.all('*', (req, res, next) => {
 const globalErrorHandler = require('./controllers/errorController');
 app.use(globalErrorHandler);
 module.exports = app;
+
 
 
